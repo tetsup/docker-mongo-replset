@@ -65,19 +65,50 @@ Stop the environment and remove all database data:
 docker compose down -v
 ```
 
-## Connection String
+## Connection Strings
 
-Applications should connect using Replica Set mode:
+### From Other Containers
+
+Containers running on the same Docker network should connect using the Replica Set hostname:
 
 ```text
-mongodb://localhost:27017/?replicaSet=rs0
+mongodb://mongo:27017/?replicaSet=rs0
 ```
 
 Example with a database name:
 
 ```text
-mongodb://localhost:27017/mydb?replicaSet=rs0
+mongodb://mongo:27017/mydb?replicaSet=rs0
 ```
+
+### From the Host Machine
+
+Because the Replica Set advertises itself as:
+
+```text
+mongo:27017
+```
+
+many MongoDB drivers cannot automatically resolve the Replica Set topology when connecting from the host machine via `localhost`.
+
+For local development tools running on the host (such as scripts, IDE extensions, or database clients), use direct connection mode:
+
+```text
+mongodb://localhost:27017/?directConnection=true
+```
+
+Example with a database name:
+
+```text
+mongodb://localhost:27017/mydb?directConnection=true
+```
+
+### When to Use Each Connection String
+
+| Environment                          | Connection String                                  |
+| ------------------------------------ | -------------------------------------------------- |
+| Docker container on the same network | `mongodb://mongo:27017/?replicaSet=rs0`            |
+| Host machine                         | `mongodb://localhost:27017/?directConnection=true` |
 
 ## Mongo Express
 
@@ -157,8 +188,8 @@ Do not expose this setup to untrusted networks.
 Ports are bound to localhost only:
 
 ```yaml
-- 127.0.0.1:27017:27017
-- 127.0.0.1:8081:8081
+127.0.0.1:27017:27017
+127.0.0.1:8081:8081
 ```
 
 This prevents access from other machines on the network while allowing normal local development.
